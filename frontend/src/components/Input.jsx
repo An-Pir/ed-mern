@@ -7,7 +7,7 @@ const Input = ({
   required = false,
 }) => {
   const inputStyle =
-    "p-3 rounded bg-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400";
+    "w-full p-3 rounded bg-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400";
   return (
     <input
       type={type}

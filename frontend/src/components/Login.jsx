@@ -9,6 +9,7 @@ const Login = () => {
     email: "",
     password: "",
   });
+  const [errSuccess, setErrSuccess] = useState("");
 
   const navigate = useNavigate();
 
@@ -18,17 +19,19 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrSuccess("")
     try {
       const response = await api.post("api/auth/login", formData);
       localStorage.setItem("Token", response.data.token);
       localStorage.setItem("UserName", response.data.name);
+      localStorage.setItem("UserRole", response.data.role || "user")
       console.log("Вход выполнен успешно:", response.data);
       navigate("/");
     } catch (error) {
       const errorMessage =
         error.response?.data?.message || "Ошибка соединения с сервером";
-      console.error("Ошибка при входе: ", errorMessage);
-      alert(errorMessage);
+      // alert(errorMessage);
+      setErrSuccess(errorMessage)
     }
   };
   return (
@@ -51,6 +54,7 @@ const Login = () => {
           value={formData.password}
           onChange={handleChange}
         />
+        {errSuccess && <p className="text-rose-400 text-sm text-center ">Ошибка: {errSuccess}</p>}
         <Button type="submit" className="w-full"> Войти </Button>
       </form>
     </div>

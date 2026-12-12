@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import api from "../api/axios";
 import Input from "./Input";
 import Button from "./Button";
@@ -12,6 +12,18 @@ const Register = () => {
     email: "",
     password: "",
   });
+  const [isAuthSuccess, setIsAuthSuccess] = useState(false);
+  const [errMessage, setErrMessage] = useState("");
+
+  const timeoutRef = useRef(null);
+  
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -19,16 +31,29 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsAuthSuccess(false);
+    setErrMessage("");
     try {
       const response = await api.post("api/auth/register", formData);
-      console.log("Ура! Регистрация успешна:", response.data);
-      alert("Регистрация прошла успешно!");
-      navigate("/");
+      const { token, name, role } = response.data;
+      if (token) {
+        localStorage.setItem("Token", token);
+      }
+      if (name) {
+        localStorage.setItem("UserName", name);
+      }
+      if (role) {
+        localStorage.setItem("UserRole", role);
+      }
+      setIsAuthSuccess(true);
+      timeoutRef.current = setTimeout(() => {
+        navigate("/");
+      }, 1500);
     } catch (error) {
       const errorMessage =
         error.response?.data?.message || "Ошибка соединения с сервером";
       console.error("Ошибка при регистрации:", errorMessage);
-      alert(errorMessage);
+      setErrMessage(errorMessage);
     }
   };
 
@@ -53,11 +78,24 @@ const Register = () => {
         <Input
           type="password"
           name="password"
-          placeholder="Пароль (минимум 8 символов)"
+          placeholder="Пароль (минимум 6 символов)"
           value={formData.password}
           onChange={handleChange}
         />
-        <Button type="submit" className="w-full">Зарегистрироваться</Button>
+
+        {isAuthSuccess && (
+          <p className="text-emerald-500 text-sm text-center ">
+            Вы успешно зарегистрированы !
+          </p>
+        )}
+        {errMessage && (
+          <p className="text-rose-400 text-sm text-center ">
+            Ошибка: {errMessage}{" "}
+          </p>
+        )}
+        <Button type="submit" className="w-full" disabled={isAuthSuccess}>
+          Зарегистрироваться
+        </Button>
       </form>
     </div>
   );

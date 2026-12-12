@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import Button from "./Button";
 
 const NavBar = () => {
   const location = useLocation();
@@ -7,26 +8,35 @@ const NavBar = () => {
     Boolean(localStorage.getItem("Token")),
   );
 
-  useEffect(()=>{
-    setIsAuthenticated(Boolean(localStorage.getItem("Token")));
-  },[location.pathname]);
+  useEffect(() => {
+    const syncAuth = () => {
+      setIsAuthenticated(Boolean(localStorage.getItem("Token")));
+    };
 
-  if(isAuthenticated){
+    syncAuth();
+
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("authChange", syncAuth);
+
+    return () => {
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("authChange", syncAuth);
+    };
+  }, [location.pathname]);
+
+  if (isAuthenticated) {
     return null;
   }
   return (
-    <nav className="mt-6 px-6 py-2 border rounded-lg border-emerald-400 flex gap-6 text-slate-300">
+    <nav className="mt-6 px-6 py-2  flex gap-6">
       {location.pathname !== "/login" && (
-        <Link to="/login" className="hover:text-emerald-400 transition-colors ">
-          Вход
+        <Link to="/login">
+          <Button variant="secondary">Вход</Button>
         </Link>
       )}
       {location.pathname !== "/register" && (
-        <Link
-          to="/register"
-          className="hover:text-emerald-400 transition-colors "
-        >
-          Регистрация
+        <Link to="/register">
+          <Button variant="secondary">Регистрация</Button>
         </Link>
       )}
     </nav>
